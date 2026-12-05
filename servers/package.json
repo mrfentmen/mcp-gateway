@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "@mako10k/mcp-shell-server": "^2.8.1",
+    "mcp-server-semgrep": "^1.0.1",
     "@modelcontextprotocol/server-everything": "^2.0.0",
     "@modelcontextprotocol/server-filesystem": "^2.0.0",
     "@modelcontextprotocol/server-memory": "^2.0.0",

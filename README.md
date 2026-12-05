@@ -1,11 +1,11 @@
 # MCP Gateway
 
-One local MCP endpoint in front of **33 MCP servers and 330 tools**. Agents
+One local MCP endpoint in front of **32 MCP servers and 330 tools**. Agents
 connect to `http://127.0.0.1:8931/mcp/` once instead of each spawning and
 holding its own copy of every server.
 
 ```text
-agent  --->  http://127.0.0.1:8931/mcp/  --->  gateway.py  --stdio-->  33 backends
+agent  --->  http://127.0.0.1:8931/mcp/  --->  gateway.py  --stdio-->  32 backends
              (one Streamable HTTP URL)          (lazy, prefixed)        (node, python, npx, uvx, remote)
 ```
 
@@ -50,7 +50,7 @@ cp .env.example .env            # fill in the tokens you actually use
 The gateway prints:
 
 ```text
-gateway: 33 backends configured, 330 tools cached; lazy start, idle stop after 300s
+gateway: 32 backends configured, 330 tools cached; lazy start, idle stop after 300s
 gateway: serving Streamable HTTP on 127.0.0.1:8931/mcp
 ```
 
@@ -139,13 +139,13 @@ already provides. Reconnect instructions after a gateway restart:
   "backends": [
     {
       "prefix": "fs",
-      "command": "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+      "command": "${GATEWAY_HOME}/servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
       "args": ["${HOME}/Desktop"]
     },
     {
       "prefix": "duckdb",
       "command": "uvx",
-      "args": ["--with", "mcp<2", "mcp-server-duckdb", "--db-path", "${HOME}/Desktop/mcp-gateway/duckdb.duckdb", "--readonly"]
+      "args": ["--with", "mcp<2", "mcp-server-duckdb", "--db-path", "${GATEWAY_HOME}/duckdb.duckdb", "--readonly"]
     },
     {
       "prefix": "github_pat",
@@ -164,23 +164,24 @@ already provides. Reconnect instructions after a gateway restart:
 | Field | Meaning |
 | --- | --- |
 | `prefix` | Tool namespace. Required, must be unique. |
-| `command` / `args` | Stdio server to spawn. `${VAR}` expands from the environment (including `HOME`). |
+| `command` / `args` | Stdio server to spawn. `${VAR}` expands from the environment, including `HOME` and `GATEWAY_HOME` (set to this checkout automatically). |
 | `url` | Remote Streamable HTTP server. Spawned through `bin/http_bridge.py`, which turns it into a stdio server. |
 | `headers` | Optional HTTP headers for `url` backends. Values may use `${VAR}`; a header whose variable is unset is dropped. |
 | `env` | Extra environment for the child process. |
 | `envFrom` | Names copied from the gateway's environment (populated by `.env`). |
 
-`${VAR}` expansion means the checked-in config carries no machine-specific
-absolute paths: it points at `${HOME}/Desktop/...`, `${HOME}/.cargo/bin/...`, and
-so on.
+`${VAR}` expansion keeps the config portable. Repo-local code is referenced as
+`${GATEWAY_HOME}/servers/...`, so a clone runs from any directory. Paths that
+point into a personal tree (`${HOME}/Desktop/neuron-surgery`, the `fs` root,
+the `mcp_terminal` workdir allowlist) are still yours to edit.
 
-Backends marked `"$comment"` in `backends.json` are **local-only** or known to
-be broken here — see the inventory below.
+Backends marked `"$comment"` in `backends.json` need a machine-specific setting
+or a third-party install — see the inventory below.
 
 ## Backends
 
-330 tools across 30 contributing backends. `github`, `gumroad` and
-`mcp_advisor` are configured but expose 0 tools.
+330 tools across 30 contributing backends. `github` and `mcp_advisor` are
+configured but expose 0 tools.
 
 | Backend | Tools | Source |
 | --- | ---: | --- |
@@ -193,21 +194,21 @@ be broken here — see the inventory below.
 | `playwright` | 25 | `@playwright/mcp --headless` |
 | `fs` | 14 | official filesystem server, root `${HOME}/Desktop` |
 | `mcp_terminal` | 13 | `@mako10k/mcp-shell-server` — persistent shell + terminals |
-| `screenplaywriter` | 12 | local `~/screenplaywriter-mcp` (not in this repo) |
+| `screenplaywriter` | 12 | `npx screenplaywriter-mcp@1.0.3` — Fountain read/write/analyze |
 | `rust_analyzer` | 11 | Rust Analyzer, one workspace at a time via `set_workspace` |
 | `memory` | 9 | official knowledge-graph server, `memory.json` |
 | `ast_grep_official` | 7 | `ast-grep-mcp` — structural search/rewrite |
-| `semgrep_local` | 7 | `mcp-server-semgrep` — SAST with rule sets |
-| `analysis` | 6 | local `~/hacker-stack` (not in this repo) |
+| `semgrep_local` | 7 | `servers/node_modules/mcp-server-semgrep` — SAST with rule sets |
+| `analysis` | 6 | this repo: `servers/python/analysis_mcp.py` |
 | `sqlite` | 6 | `uvx --with mcp<2 mcp-server-sqlite` |
 | `time` | 6 | `time-mcp` |
 | `weavatrix_git` | 6 | `weavatrix-git` — repo snapshots and worktree safety |
 | `rebut` | 5 | `rebut mcp` — adversarial review |
-| `secstack` | 5 | local `~/hacker-stack` — nuclei, httpx, ffuf, raw fetch |
+| `secstack` | 5 | this repo: `servers/python/secstack_mcp.py` — nuclei, httpx, ffuf, raw fetch |
 | `docs_rs` | 4 | `@nuskey8/docs-rs-mcp` |
 | `node_repl` | 4 | ChatGPT desktop app's node REPL |
 | `pdf` | 3 | this repo: `servers/pdf_text_mcp.py` over `pdftotext` |
-| `research` | 3 | local `~/mcp-servers/research_mcp.py` (not in this repo) |
+| `research` | 3 | this repo: `servers/python/research_mcp.py` |
 | `websearch` | 3 | `uvx duckduckgo-mcp-server` |
 | `context7` | 2 | `@upstash/context7-mcp` — library docs |
 | `fetch` | 2 | `fetch-mcp` — URL fetch and YouTube transcripts |
@@ -215,16 +216,24 @@ be broken here — see the inventory below.
 | `grep` | 1 | remote `mcp.grep.app` — GitHub code search |
 | `think` | 1 | official sequential-thinking server |
 | `github` | 0 | remote `api.githubcopilot.com` — returns 401 here; use `github_pat` |
-| `gumroad` | 0 | local `~/mcp-servers/gumroad_write_mcp.py` (not in this repo) |
 | `mcp_advisor` | 0 | `mcp-advisor`; starts but lists nothing |
 
-### Local-only backends
+### Backends that need an external install
 
-`research`, `analysis`, `secstack`, `screenplaywriter`, `gumroad` and
-`node_repl` point at code that is not published here (private projects, the
-ChatGPT desktop app). They stay in the config so the inventory is complete;
-on a fresh clone they simply fail to start and contribute no tools. Remove them
-or replace the paths if you don't have that code.
+The Python servers (`research`, `analysis`, `secstack`, `pdf`) are vendored in
+`servers/python/`, and `screenplaywriter` comes from npm. These four still need
+something already on the machine, because their code is not redistributable
+here:
+
+| Backend | Needs |
+| --- | --- |
+| `code_index` | `code-index-mcp` on `PATH` (Homebrew) |
+| `rebut` | `~/.local/node/bin/rebut` |
+| `rust_analyzer` | `rust-analyzer-mcp` from `cargo install` |
+| `node_repl` | the ChatGPT desktop app's bundled REPL |
+
+The gateway starts backends lazily, so a missing one costs nothing until a tool
+from it is called. Delete the entry if you don't have the tool.
 
 ## Gotchas
 
@@ -274,6 +283,7 @@ or replace the paths if you don't have that code.
 | `TOOLS.md` | Readable catalog generated from the cache. |
 | `bin/http_bridge.py` | Wraps a remote Streamable HTTP server as a stdio backend. |
 | `servers/pdf_text_mcp.py` | PDF text extraction (`pdftotext`) exposed as `pdf__extract_text`, `pdf__search`, `pdf__pdf_info`. |
+| `servers/python/` | Vendored Python backends: `research_mcp.py` (+ `market_research.py`), `analysis_mcp.py`, `secstack_mcp.py`, and their shared `mcp_lib.py`. |
 | `start-gateway.sh` | Sources `.env` and runs the gateway in the foreground. |
 | `start-detached.py` | Double-fork launcher so the gateway survives the spawning terminal. |
 | `requirements.txt` | Python deps, with `mcp<2` pinned. |

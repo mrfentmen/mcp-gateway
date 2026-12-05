@@ -11,6 +11,7 @@ __pycache__/
 
 # Local data and scratch databases
 memory.json
+servers/python/.market_cache.json
 duckdb.duckdb
 sqlite.db
 mcp-sqlite.db

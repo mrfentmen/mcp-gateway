@@ -5,7 +5,7 @@
       "prefix": "fs",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+        "${GATEWAY_HOME}/servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
         "${HOME}/Desktop"
       ],
       "env": {},
@@ -15,17 +15,17 @@
       "prefix": "memory",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-memory/dist/index.js"
+        "${GATEWAY_HOME}/servers/node_modules/@modelcontextprotocol/server-memory/dist/index.js"
       ],
       "env": {
-        "MEMORY_FILE_PATH": "${HOME}/Desktop/mcp-gateway/memory.json"
+        "MEMORY_FILE_PATH": "${GATEWAY_HOME}/memory.json"
       }
     },
     {
       "prefix": "think",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"
+        "${GATEWAY_HOME}/servers/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"
       ],
       "env": {}
     },
@@ -33,24 +33,24 @@
       "prefix": "context7",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@upstash/context7-mcp/dist/index.js"
+        "${GATEWAY_HOME}/servers/node_modules/@upstash/context7-mcp/dist/index.js"
       ],
       "env": {}
     },
     {
       "prefix": "screenplaywriter",
-      "command": "node",
+      "command": "npx",
       "args": [
-        "${HOME}/Desktop/screenplaywriter-mcp/dist/index.js"
+        "-y",
+        "screenplaywriter-mcp@1.0.3"
       ],
-      "env": {},
-      "$comment": "Local server at ~/screenplaywriter-mcp, not part of this repo."
+      "$comment": "Published from github.com/mrfentmen/screenplaywriter-mcp."
     },
     {
       "prefix": "fetch",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/fetch-mcp/cli.js"
+        "${GATEWAY_HOME}/servers/node_modules/fetch-mcp/cli.js"
       ],
       "env": {}
     },
@@ -68,24 +68,10 @@
       "env": {}
     },
     {
-      "prefix": "gumroad",
-      "command": "/usr/bin/python3",
-      "args": [
-        "${HOME}/mcp-servers/gumroad_write_mcp.py"
-      ],
-      "env": {
-        "PYTHONPATH": "${HOME}/mcp-servers"
-      },
-      "envFrom": [
-        "GUMROAD_ACCESS_TOKEN"
-      ],
-      "$comment": "Local server at ~/mcp-servers/gumroad_write_mcp.py, not part of this repo."
-    },
-    {
       "prefix": "mcp_advisor",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/mcp-advisor/dist/index.js"
+        "${GATEWAY_HOME}/servers/node_modules/mcp-advisor/dist/index.js"
       ],
       "env": {},
       "$comment": "Starts but exposes 0 tools; kept for reference."
@@ -94,7 +80,7 @@
       "prefix": "mcp_terminal",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@mako10k/mcp-shell-server/dist/index.js"
+        "${GATEWAY_HOME}/servers/node_modules/@mako10k/mcp-shell-server/dist/index.js"
       ],
       "$comment": "Workdir allowlist is machine-specific; edit before use.",
       "env": {
@@ -103,14 +89,14 @@
         "MCP_SHELL_LLM_EVALUATION": "false",
         "MCP_SHELL_ELICITATION": "false",
         "MCP_SHELL_DEFAULT_WORKDIR": "${HOME}/Desktop/neuron-surgery",
-        "MCP_SHELL_ALLOWED_WORKDIRS": "${HOME}/Desktop/neuron-surgery,${HOME}/Desktop/mcp-gateway"
+        "MCP_SHELL_ALLOWED_WORKDIRS": "${HOME}/Desktop/neuron-surgery,${GATEWAY_HOME}"
       }
     },
     {
       "prefix": "playwright",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@playwright/mcp/cli.js",
+        "${GATEWAY_HOME}/servers/node_modules/@playwright/mcp/cli.js",
         "--headless"
       ],
       "env": {}
@@ -119,42 +105,37 @@
       "prefix": "research",
       "command": "/usr/bin/python3",
       "args": [
-        "${HOME}/mcp-servers/research_mcp.py"
+        "${GATEWAY_HOME}/servers/python/research_mcp.py"
       ],
       "env": {
-        "PYTHONPATH": "${HOME}/mcp-servers"
-      },
-      "$comment": "Local server at ~/mcp-servers/research_mcp.py, not part of this repo."
+        "PYTHONPATH": "${GATEWAY_HOME}/servers/python"
+      }
     },
     {
       "prefix": "analysis",
       "command": "/usr/bin/python3",
       "args": [
-        "${HOME}/Desktop/hacker-stack/mcp-servers/analysis_mcp.py"
+        "${GATEWAY_HOME}/servers/python/analysis_mcp.py"
       ],
       "env": {
-        "PYTHONPATH": "${HOME}/Desktop/hacker-stack/mcp-servers",
-        "HACKER_ROOT": "${HOME}/Desktop/hacker-stack/mcp-kit"
-      },
-      "$comment": "Local server at ~/hacker-stack, not part of this repo."
+        "PYTHONPATH": "${GATEWAY_HOME}/servers/python"
+      }
     },
     {
       "prefix": "secstack",
       "command": "/usr/bin/python3",
       "args": [
-        "${HOME}/Desktop/hacker-stack/mcp-servers/secstack_mcp.py"
+        "${GATEWAY_HOME}/servers/python/secstack_mcp.py"
       ],
       "env": {
-        "PYTHONPATH": "${HOME}/Desktop/hacker-stack/mcp-servers",
-        "HACKER_ROOT": "${HOME}/Desktop/hacker-stack/mcp-kit"
-      },
-      "$comment": "Local server at ~/hacker-stack, not part of this repo."
+        "PYTHONPATH": "${GATEWAY_HOME}/servers/python"
+      }
     },
     {
       "prefix": "time",
       "command": "node",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/node_modules/time-mcp/dist/index.js"
+        "${GATEWAY_HOME}/servers/node_modules/time-mcp/dist/index.js"
       ],
       "env": {}
     },
@@ -237,7 +218,7 @@
       "prefix": "semgrep_local",
       "command": "node",
       "args": [
-        "/opt/homebrew/lib/node_modules/mcp-server-semgrep/build/index.js"
+        "${GATEWAY_HOME}/servers/node_modules/mcp-server-semgrep/build/index.js"
       ],
       "env": {
         "MCP_SERVER_SEMGREP_ALLOWED_ROOTS": "${HOME}/Desktop/neuron-surgery:${HOME}/Desktop/nemesis-sim"
@@ -298,9 +279,9 @@
     },
     {
       "prefix": "pdf",
-      "command": "${HOME}/Desktop/mcp-gateway/.venv/bin/python",
+      "command": "${GATEWAY_HOME}/.venv/bin/python",
       "args": [
-        "${HOME}/Desktop/mcp-gateway/servers/pdf_text_mcp.py"
+        "${GATEWAY_HOME}/servers/pdf_text_mcp.py"
       ],
       "env": {}
     },
@@ -312,7 +293,7 @@
         "mcp<2",
         "mcp-server-duckdb",
         "--db-path",
-        "${HOME}/Desktop/mcp-gateway/duckdb.duckdb",
+        "${GATEWAY_HOME}/duckdb.duckdb",
         "--readonly"
       ],
       "env": {}
@@ -325,7 +306,7 @@
         "mcp<2",
         "mcp-server-sqlite",
         "--db-path",
-        "${HOME}/Desktop/mcp-gateway/sqlite.db"
+        "${GATEWAY_HOME}/sqlite.db"
       ],
       "env": {}
     }

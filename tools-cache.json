@@ -1,43 +1,27 @@
 {
   "analysis": [
     {
-      "description": "[analysis] Search local OWASP cheat sheets, the Web Security Testing Guide and the payload library. Returns narrow passages with file:line. Use this instead of loading whole documents.",
+      "description": "Mine a JS/TS bundle for API paths, external services, object identifiers and hardcoded secrets.",
       "inputSchema": {
         "properties": {
-          "context": {
-            "description": "context lines, default 3",
-            "type": "integer"
+          "redact_secrets": {
+            "description": "default true",
+            "type": "boolean"
           },
-          "max_results": {
-            "description": "default 6",
-            "type": "integer"
-          },
-          "prefer": {
-            "description": "boost a topic substring",
-            "type": "string"
-          },
-          "query": {
-            "description": "a concept, not a filename",
+          "source": {
+            "description": "file contents",
             "type": "string"
           }
         },
         "required": [
-          "query"
+          "source"
         ],
         "type": "object"
       },
-      "name": "corpus_search"
+      "name": "extract_endpoints"
     },
     {
-      "description": "[analysis] List what is in the local reference corpus.",
-      "inputSchema": {
-        "properties": {},
-        "type": "object"
-      },
-      "name": "corpus_topics"
-    },
-    {
-      "description": "[analysis] Diff two HTTP responses. The core IDOR evidence artifact - the only difference should be the object you had no right to read.",
+      "description": "Diff two HTTP responses. The core IDOR evidence artifact - the only difference should be the object you had no right to read.",
       "inputSchema": {
         "properties": {
           "comparison": {
@@ -73,27 +57,7 @@
       "name": "diff_responses"
     },
     {
-      "description": "[analysis] Mine a JS/TS bundle for API paths, external services, object identifiers and hardcoded secrets.",
-      "inputSchema": {
-        "properties": {
-          "redact_secrets": {
-            "description": "default true",
-            "type": "boolean"
-          },
-          "source": {
-            "description": "file contents",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source"
-        ],
-        "type": "object"
-      },
-      "name": "extract_endpoints"
-    },
-    {
-      "description": "[analysis] Decode a JWT and triage algorithm, expiry and claim contents. Decoding does NOT prove validity.",
+      "description": "Decode a JWT and triage algorithm, expiry and claim contents. Decoding does NOT prove validity.",
       "inputSchema": {
         "properties": {
           "token": {
@@ -108,7 +72,43 @@
       "name": "jwt_decode"
     },
     {
-      "description": "[analysis] Extract hosts, methods and notable requests from a Burp XML project export.",
+      "description": "Search local OWASP cheat sheets, the Web Security Testing Guide and the payload library. Returns narrow passages with file:line. Use this instead of loading whole documents.",
+      "inputSchema": {
+        "properties": {
+          "context": {
+            "description": "context lines, default 3",
+            "type": "integer"
+          },
+          "max_results": {
+            "description": "default 6",
+            "type": "integer"
+          },
+          "prefer": {
+            "description": "boost a topic substring",
+            "type": "string"
+          },
+          "query": {
+            "description": "a concept, not a filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "corpus_search"
+    },
+    {
+      "description": "List what is in the local reference corpus.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "corpus_topics"
+    },
+    {
+      "description": "Extract hosts, methods and notable requests from a Burp XML project export.",
       "inputSchema": {
         "properties": {
           "max_items": {
@@ -7152,7 +7152,7 @@
   ],
   "pdf": [
     {
-      "description": "[pdf] Extract laid-out text from a PDF. Returns page-delimited text and truncates to max_chars.",
+      "description": "Extract laid-out text from a PDF. Returns page-delimited text and truncates to max_chars.",
       "inputSchema": {
         "properties": {
           "first_page": {
@@ -7185,23 +7185,7 @@
       "name": "extract_text"
     },
     {
-      "description": "[pdf] Return pdfinfo metadata for a PDF, including page count.",
-      "inputSchema": {
-        "properties": {
-          "path": {
-            "description": "PDF path or file:// URL",
-            "type": "string"
-          }
-        },
-        "required": [
-          "path"
-        ],
-        "type": "object"
-      },
-      "name": "pdf_info"
-    },
-    {
-      "description": "[pdf] Case-insensitive text search in a PDF. Returns page number and matching lines.",
+      "description": "Case-insensitive text search in a PDF. Returns page number and matching lines.",
       "inputSchema": {
         "properties": {
           "context_chars": {
@@ -7232,6 +7216,22 @@
         "type": "object"
       },
       "name": "search"
+    },
+    {
+      "description": "Return pdfinfo metadata for a PDF, including page count.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "PDF path or file:// URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "pdf_info"
     }
   ],
   "pharos": [
@@ -9631,7 +9631,7 @@
   ],
   "research": [
     {
-      "description": "[research] Organic niche snapshot for a product keyword: DDG suggest breadth (demand space) + approximate Etsy saturation (competition proxy).",
+      "description": "Organic niche snapshot for a product keyword: DDG suggest breadth (demand space) + approximate Etsy saturation (competition proxy).",
       "inputSchema": {
         "properties": {
           "keyword": {
@@ -9646,22 +9646,7 @@
       "name": "market_check"
     },
     {
-      "description": "[research] DuckDuckGo autocomplete query-space for a keyword.",
-      "inputSchema": {
-        "properties": {
-          "keyword": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "keyword"
-        ],
-        "type": "object"
-      },
-      "name": "suggest"
-    },
-    {
-      "description": "[research] 12-month Google Trends trajectory for a keyword.",
+      "description": "12-month Google Trends trajectory for a keyword.",
       "inputSchema": {
         "properties": {
           "keyword": {
@@ -9674,6 +9659,21 @@
         "type": "object"
       },
       "name": "trend"
+    },
+    {
+      "description": "DuckDuckGo autocomplete query-space for a keyword.",
+      "inputSchema": {
+        "properties": {
+          "keyword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "type": "object"
+      },
+      "name": "suggest"
     }
   ],
   "rust_analyzer": [
@@ -9923,58 +9923,102 @@
   ],
   "screenplaywriter": [
     {
-      "description": "[screenplaywriter] Add a new scene to a stored screenplay. Writes the modified screenplay to disk.",
+      "description": "Parse a Fountain screenplay from text or file into a structured AST. This is the first step before any analysis or editing.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
         "properties": {
-          "after_scene": {
-            "description": "Insert after this scene number (0 = beginning)",
+          "content": {
+            "description": "The Fountain screenplay text content",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name to store the parsed screenplay under for later reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "parse_screenplay"
+    },
+    {
+      "description": "Load a Fountain screenplay from a file path on disk and parse it.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Name to store under",
+            "type": "string"
+          },
+          "path": {
+            "description": "Path to the .fountain file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "load_screenplay_file"
+    },
+    {
+      "description": "Write a new screenplay in Fountain format. The LLM should provide proper Fountain syntax. Saves to disk.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "description": "The screenplay in Fountain format",
+            "type": "string"
+          },
+          "filename": {
+            "description": "Output filename (e.g., 'my_screenplay.fountain')",
+            "type": "string"
+          },
+          "output_dir": {
+            "description": "Directory to save to",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "content",
+          "output_dir"
+        ],
+        "type": "object"
+      },
+      "name": "write_screenplay"
+    },
+    {
+      "description": "Get a specific scene from a stored screenplay by number.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
+        "properties": {
+          "scene_number": {
+            "description": "Scene number (1-indexed)",
             "type": "number"
           },
-          "output_path": {
-            "description": "Where to save the modified screenplay",
-            "type": "string"
-          },
-          "scene_content": {
-            "description": "New scene in Fountain format (including heading)",
-            "type": "string"
-          },
           "screenplay_id": {
-            "description": "The screenplay name/ID",
+            "description": "The screenplay name/ID from parse_screenplay",
             "type": "string"
           }
         },
         "required": [
           "screenplay_id",
-          "after_scene",
-          "scene_content",
-          "output_path"
+          "scene_number"
         ],
         "type": "object"
       },
-      "name": "add_scene"
+      "name": "get_scene"
     },
     {
-      "description": "[screenplaywriter] Get detailed stats for all characters in a stored screenplay.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "additionalProperties": false,
-        "properties": {
-          "screenplay_id": {
-            "description": "The screenplay name/ID",
-            "type": "string"
-          }
-        },
-        "required": [
-          "screenplay_id"
-        ],
-        "type": "object"
-      },
-      "name": "character_report"
-    },
-    {
-      "description": "[screenplaywriter] Replace a scene in a stored screenplay. Writes the modified screenplay to disk.",
+      "description": "Replace a scene in a stored screenplay. Writes the modified screenplay to disk.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
@@ -10007,13 +10051,21 @@
       "name": "edit_scene"
     },
     {
-      "description": "[screenplaywriter] Export a stored screenplay back to Fountain format and save to disk.",
+      "description": "Add a new scene to a stored screenplay. Writes the modified screenplay to disk.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
         "properties": {
+          "after_scene": {
+            "description": "Insert after this scene number (0 = beginning)",
+            "type": "number"
+          },
           "output_path": {
-            "description": "Where to save the .fountain file",
+            "description": "Where to save the modified screenplay",
+            "type": "string"
+          },
+          "scene_content": {
+            "description": "New scene in Fountain format (including heading)",
             "type": "string"
           },
           "screenplay_id": {
@@ -10023,89 +10075,16 @@
         },
         "required": [
           "screenplay_id",
+          "after_scene",
+          "scene_content",
           "output_path"
         ],
         "type": "object"
       },
-      "name": "export_fountain"
+      "name": "add_scene"
     },
     {
-      "description": "[screenplaywriter] Get a specific scene from a stored screenplay by number.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "additionalProperties": false,
-        "properties": {
-          "scene_number": {
-            "description": "Scene number (1-indexed)",
-            "type": "number"
-          },
-          "screenplay_id": {
-            "description": "The screenplay name/ID from parse_screenplay",
-            "type": "string"
-          }
-        },
-        "required": [
-          "screenplay_id",
-          "scene_number"
-        ],
-        "type": "object"
-      },
-      "name": "get_scene"
-    },
-    {
-      "description": "[screenplaywriter] List all currently loaded screenplays in memory.",
-      "inputSchema": {
-        "properties": {},
-        "type": "object"
-      },
-      "name": "list_screenplays"
-    },
-    {
-      "description": "[screenplaywriter] Load a Fountain screenplay from a file path on disk and parse it.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "description": "Name to store under",
-            "type": "string"
-          },
-          "path": {
-            "description": "Path to the .fountain file",
-            "type": "string"
-          }
-        },
-        "required": [
-          "path"
-        ],
-        "type": "object"
-      },
-      "name": "load_screenplay_file"
-    },
-    {
-      "description": "[screenplaywriter] Parse a Fountain screenplay from text or file into a structured AST. This is the first step before any analysis or editing.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "additionalProperties": false,
-        "properties": {
-          "content": {
-            "description": "The Fountain screenplay text content",
-            "type": "string"
-          },
-          "name": {
-            "description": "Name to store the parsed screenplay under for later reference",
-            "type": "string"
-          }
-        },
-        "required": [
-          "content"
-        ],
-        "type": "object"
-      },
-      "name": "parse_screenplay"
-    },
-    {
-      "description": "[screenplaywriter] Remove a scene from a stored screenplay.",
+      "description": "Remove a scene from a stored screenplay.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
@@ -10133,7 +10112,7 @@
       "name": "remove_scene"
     },
     {
-      "description": "[screenplaywriter] Estimate the runtime of a stored screenplay based on page count (1 page \u2248 1 minute).",
+      "description": "Get detailed stats for all characters in a stored screenplay.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
@@ -10148,10 +10127,10 @@
         ],
         "type": "object"
       },
-      "name": "runtime_estimate"
+      "name": "character_report"
     },
     {
-      "description": "[screenplaywriter] Get a production breakdown of all scenes: characters, action/dialogue lines, estimated pages.",
+      "description": "Get a production breakdown of all scenes: characters, action/dialogue lines, estimated pages.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
@@ -10169,37 +10148,113 @@
       "name": "scene_breakdown"
     },
     {
-      "description": "[screenplaywriter] Write a new screenplay in Fountain format. The LLM should provide proper Fountain syntax. Saves to disk.",
+      "description": "Estimate the runtime of a stored screenplay based on page count (1 page \u2248 1 minute).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
         "properties": {
-          "content": {
-            "description": "The screenplay in Fountain format",
-            "type": "string"
-          },
-          "filename": {
-            "description": "Output filename (e.g., 'my_screenplay.fountain')",
-            "type": "string"
-          },
-          "output_dir": {
-            "description": "Directory to save to",
+          "screenplay_id": {
+            "description": "The screenplay name/ID",
             "type": "string"
           }
         },
         "required": [
-          "filename",
-          "content",
-          "output_dir"
+          "screenplay_id"
         ],
         "type": "object"
       },
-      "name": "write_screenplay"
+      "name": "runtime_estimate"
+    },
+    {
+      "description": "Export a stored screenplay back to Fountain format and save to disk.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
+        "properties": {
+          "output_path": {
+            "description": "Where to save the .fountain file",
+            "type": "string"
+          },
+          "screenplay_id": {
+            "description": "The screenplay name/ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "screenplay_id",
+          "output_path"
+        ],
+        "type": "object"
+      },
+      "name": "export_fountain"
+    },
+    {
+      "description": "List all currently loaded screenplays in memory.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "list_screenplays"
     }
   ],
   "secstack": [
     {
-      "description": "[secstack] Assess a raw HTTP response header block.",
+      "description": "Run Nuclei templates against an in-scope target. Scope-enforced. Returns parsed findings, not raw JSON.",
+      "inputSchema": {
+        "properties": {
+          "rate_limit": {
+            "description": "requests/sec",
+            "type": "integer"
+          },
+          "severity": {
+            "description": "info,low,medium,high,critical,unknown",
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "run_nuclei"
+    },
+    {
+      "description": "Probe hosts for liveness, title, status code, technology.",
+      "inputSchema": {
+        "properties": {
+          "targets": {
+            "description": "newline or comma separated",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "run_httpx"
+    },
+    {
+      "description": "Content discovery with fuzzing. Target must contain FUZZ.",
+      "inputSchema": {
+        "properties": {
+          "match_codes": {
+            "type": "string"
+          },
+          "mc": {
+            "description": "max concurrent",
+            "type": "integer"
+          },
+          "target": {
+            "type": "string"
+          },
+          "wordlist": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "run_ffuf"
+    },
+    {
+      "description": "Assess a raw HTTP response header block.",
       "inputSchema": {
         "properties": {
           "raw_headers": {
@@ -10211,7 +10266,7 @@
       "name": "analyze_headers"
     },
     {
-      "description": "[secstack] Fetch one URL and return the RAW response (status, headers, body). Scope-enforced. Feed the output to diff_responses for IDOR proofs.",
+      "description": "Fetch one URL and return the RAW response (status, headers, body). Scope-enforced. Feed the output to diff_responses for IDOR proofs.",
       "inputSchema": {
         "properties": {
           "data": {
@@ -10236,66 +10291,45 @@
         "type": "object"
       },
       "name": "fetch_raw"
-    },
-    {
-      "description": "[secstack] Content discovery with fuzzing. Target must contain FUZZ.",
-      "inputSchema": {
-        "properties": {
-          "match_codes": {
-            "type": "string"
-          },
-          "mc": {
-            "description": "max concurrent",
-            "type": "integer"
-          },
-          "target": {
-            "type": "string"
-          },
-          "wordlist": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "name": "run_ffuf"
-    },
-    {
-      "description": "[secstack] Probe hosts for liveness, title, status code, technology.",
-      "inputSchema": {
-        "properties": {
-          "targets": {
-            "description": "newline or comma separated",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "name": "run_httpx"
-    },
-    {
-      "description": "[secstack] Run Nuclei templates against an in-scope target. Scope-enforced. Returns parsed findings, not raw JSON.",
-      "inputSchema": {
-        "properties": {
-          "rate_limit": {
-            "description": "requests/sec",
-            "type": "integer"
-          },
-          "severity": {
-            "description": "info,low,medium,high,critical,unknown",
-            "type": "string"
-          },
-          "target": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "name": "run_nuclei"
     }
   ],
   "semgrep_local": [
     {
-      "description": "[semgrep_local] Analyzes scan results",
+      "description": "Performs a Semgrep scan on a directory",
+      "inputSchema": {
+        "properties": {
+          "config": {
+            "default": "auto",
+            "description": "Semgrep configuration (e.g. \"auto\" or absolute path to rule file)",
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the directory to scan (must be within an allowed workspace root)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "scan_directory"
+    },
+    {
+      "description": "Lists available Semgrep rules",
+      "inputSchema": {
+        "properties": {
+          "language": {
+            "description": "Programming language for rules (optional)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_rules"
+    },
+    {
+      "description": "Analyzes scan results",
       "inputSchema": {
         "properties": {
           "results_file": {
@@ -10311,28 +10345,7 @@
       "name": "analyze_results"
     },
     {
-      "description": "[semgrep_local] Compares two scan results",
-      "inputSchema": {
-        "properties": {
-          "new_results": {
-            "description": "Absolute path to newer JSON results file",
-            "type": "string"
-          },
-          "old_results": {
-            "description": "Absolute path to older JSON results file",
-            "type": "string"
-          }
-        },
-        "required": [
-          "old_results",
-          "new_results"
-        ],
-        "type": "object"
-      },
-      "name": "compare_results"
-    },
-    {
-      "description": "[semgrep_local] Creates a new Semgrep rule",
+      "description": "Creates a new Semgrep rule",
       "inputSchema": {
         "properties": {
           "id": {
@@ -10373,33 +10386,7 @@
       "name": "create_rule"
     },
     {
-      "description": "[semgrep_local] Exports scan results in various formats",
-      "inputSchema": {
-        "properties": {
-          "format": {
-            "default": "text",
-            "description": "Output format (json, sarif, text)",
-            "type": "string"
-          },
-          "output_file": {
-            "description": "Absolute path to output file",
-            "type": "string"
-          },
-          "results_file": {
-            "description": "Absolute path to JSON results file",
-            "type": "string"
-          }
-        },
-        "required": [
-          "results_file",
-          "output_file"
-        ],
-        "type": "object"
-      },
-      "name": "export_results"
-    },
-    {
-      "description": "[semgrep_local] Filters scan results by various criteria",
+      "description": "Filters scan results by various criteria",
       "inputSchema": {
         "properties": {
           "language": {
@@ -10435,38 +10422,51 @@
       "name": "filter_results"
     },
     {
-      "description": "[semgrep_local] Lists available Semgrep rules",
+      "description": "Exports scan results in various formats",
       "inputSchema": {
         "properties": {
-          "language": {
-            "description": "Programming language for rules (optional)",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "name": "list_rules"
-    },
-    {
-      "description": "[semgrep_local] Performs a Semgrep scan on a directory",
-      "inputSchema": {
-        "properties": {
-          "config": {
-            "default": "auto",
-            "description": "Semgrep configuration (e.g. \"auto\" or absolute path to rule file)",
+          "format": {
+            "default": "text",
+            "description": "Output format (json, sarif, text)",
             "type": "string"
           },
-          "path": {
-            "description": "Absolute path to the directory to scan (must be within an allowed workspace root)",
+          "output_file": {
+            "description": "Absolute path to output file",
+            "type": "string"
+          },
+          "results_file": {
+            "description": "Absolute path to JSON results file",
             "type": "string"
           }
         },
         "required": [
-          "path"
+          "results_file",
+          "output_file"
         ],
         "type": "object"
       },
-      "name": "scan_directory"
+      "name": "export_results"
+    },
+    {
+      "description": "Compares two scan results",
+      "inputSchema": {
+        "properties": {
+          "new_results": {
+            "description": "Absolute path to newer JSON results file",
+            "type": "string"
+          },
+          "old_results": {
+            "description": "Absolute path to older JSON results file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "old_results",
+          "new_results"
+        ],
+        "type": "object"
+      },
+      "name": "compare_results"
     }
   ],
   "sqlite": [

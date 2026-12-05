@@ -38,6 +38,9 @@ from starlette.applications import Starlette
 from starlette.routing import Mount
 
 HERE = Path(__file__).resolve().parent
+# backends.json names repo-local files as ${GATEWAY_HOME}/servers/... so a clone
+# works from any directory; callers can still override it with a real env var.
+os.environ.setdefault("GATEWAY_HOME", str(HERE))
 CFG_PATH = HERE / "backends.json"
 CACHE_PATH = HERE / "tools-cache.json"
 CFG = json.loads(CFG_PATH.read_text())
