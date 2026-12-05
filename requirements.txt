@@ -1,0 +1,7 @@
+# The gateway and http_bridge are written against MCP SDK 1.x. SDK 2.x removed
+# Server.list_resources, which several downstream servers (DuckDB, SQLite)
+# still call, so they crash on startup under 2.x.
+mcp>=1.9,<2
+httpx
+starlette
+uvicorn

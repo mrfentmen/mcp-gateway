@@ -1,0 +1,38 @@
+{
+  "name": "servers",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@mako10k/mcp-shell-server": "^2.8.1",
+    "@modelcontextprotocol/server-everything": "^2.0.0",
+    "@modelcontextprotocol/server-filesystem": "^2.0.0",
+    "@modelcontextprotocol/server-memory": "^2.0.0",
+    "@modelcontextprotocol/server-sequential-thinking": "^2.0.0",
+    "@mrfentmen/browser-mcp": "^1.0.6",
+    "@mrfentmen/html-to-markdown-mcp": "^1.0.3",
+    "@mrfentmen/image-tools-mcp": "^1.0.3",
+    "@mrfentmen/jsdelivr-mcp": "^1.0.2",
+    "@mrfentmen/markdown-mcp": "^1.0.3",
+    "@mrfentmen/wordpress-mcp": "^1.0.3",
+    "@playwright/mcp": "^0.0.83",
+    "@upstash/context7-mcp": "^4.4.4",
+    "@wonderwhy-er/desktop-commander": "^0.3.1",
+    "fetch-mcp": "^0.0.5",
+    "fontsource-mcp": "^1.0.2",
+    "html-meta-mcp": "^1.0.2",
+    "mcp-advisor": "^0.5.1",
+    "microlink-mcp": "^1.0.2",
+    "ssl-cert-mcp": "^1.0.3",
+    "terminal-mcp-server": "^1.0.0",
+    "time-mcp": "^1.0.6",
+    "unpkg-mcp": "^1.0.2"
+  }
+}

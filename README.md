@@ -1,122 +1,284 @@
 # MCP Gateway
 
-Aggregates the user's MCP servers (stdio) and exposes them over **Streamable HTTP**
-on `127.0.0.1:8931/mcp`. One generic client talks to every server behind it.
+One local MCP endpoint in front of **33 MCP servers and 330 tools**. Agents
+connect to `http://127.0.0.1:8931/mcp/` once instead of each spawning and
+holding its own copy of every server.
 
-```console
-mcp_call.py  --->  http://127.0.0.1:8931/mcp  --->  gateway.py  --stdio-->  node dist/index.js (x68) / pyvenv servers (x4) / npm servers (x5)
-  (client)              (Streamable HTTP)              (aggregates,
-                                                       prefixes tools)
+```text
+agent  --->  http://127.0.0.1:8931/mcp/  --->  gateway.py  --stdio-->  33 backends
+             (one Streamable HTTP URL)          (lazy, prefixed)        (node, python, npx, uvx, remote)
 ```
 
-**Scale (verified 2026-09-14): 95 backends, 361 tools.** All 75 keyless repos
-from the builder's MCP catalog are wired (setlist.fm needs an API key and is
-excluded; adobe-premiere/gimp need desktop apps; meilisearch/opensearch need
-their own servers), plus 10 more of the builder's own keyless servers found in
-a later audit (wikidata, wayback, unicode, unicode-security, vgmdb, vg-resource,
-wikisource, worktree-orbit, tides, yugioh), plus official MCP servers: filesystem, memory (knowledge
-graph), sequential-thinking, everything (reference), Context7, shell, fetch,
-time, sqlite.
+## Why
+
+Running five agents (OpenCode, Codex, Vibe, Hermes, Freebuff) with overlapping
+MCP configs means the same servers get spawned several times each and the
+machine runs out of memory. Here a backend process exists only while one of its
+tools is being called:
+
+- **Lazy start** — nothing is spawned at boot. The catalog is served from
+  `tools-cache.json`, so every client sees every tool immediately.
+- **Idle stop** — a backend is shut down after `MCP_GATEWAY_IDLE_SECONDS`
+  (default 300) without a call.
+- **Namespacing** — tools are re-exported as `<backend>__<tool>`
+  (`fs__read_file`, `duckdb__query`, `rust_analyzer__rust_analyzer_hover`), so
+  two servers can both have a `search` tool without colliding.
+- **One credential file** — `.env` holds tokens; `backends.json` only names
+  them via `envFrom`, and each value is passed only to the backend that asks
+  for it.
+
+Full tool list: [`TOOLS.md`](TOOLS.md) (human-readable) and
+[`tools-cache.json`](tools-cache.json) (names, descriptions and JSON schemas).
+
+## Quick start
+
+macOS or Linux, Python 3.10+ and Node 20+:
+
+```bash
+git clone https://github.com/mrfentmen/mcp-gateway.git
+cd mcp-gateway
+
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+(cd servers && npm install)     # node-based backends
+cp .env.example .env            # fill in the tokens you actually use
+
+./start-gateway.sh
+```
+
+The gateway prints:
+
+```text
+gateway: 33 backends configured, 330 tools cached; lazy start, idle stop after 300s
+gateway: serving Streamable HTTP on 127.0.0.1:8931/mcp
+```
+
+Then point any MCP client at `http://127.0.0.1:8931/mcp/` (keep the trailing
+slash — Starlette answers a POST to `/mcp` with a 307 the MCP client will not
+follow).
+
+After editing `backends.json`, rebuild the catalog once so clients see the new
+tools without starting the backend:
+
+```bash
+.venv/bin/python gateway.py --refresh
+```
+
+That spawns every backend in turn (concurrency 3) and updates
+`tools-cache.json`. Backends that fail are logged and skipped; the rest are
+still cached.
+
+## Client setup
+
+Any Streamable HTTP MCP client works. The exact shape per client:
+
+**OpenCode** (`~/.config/opencode/opencode.jsonc`):
+
+```jsonc
+{
+  "mcp": {
+    "gateway": { "type": "remote", "url": "http://127.0.0.1:8931/mcp/" }
+  }
+}
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.gateway]
+url = "http://127.0.0.1:8931/mcp/"
+enabled = true
+```
+
+**Vibe** (`~/.vibe/config.toml`):
+
+```toml
+[[mcp_servers]]
+name = "gateway"
+url = "http://127.0.0.1:8931/mcp/"
+transport = "streamable-http"
+```
+
+**Hermes** (`~/.hermes/config.yaml`):
+
+```yaml
+mcp_servers:
+  gateway:
+    url: http://127.0.0.1:8931/mcp/
+    enabled: true
+```
+
+**Claude Desktop / Cursor / Freebuff** (`mcpServers` object):
+
+```json
+{
+  "mcpServers": {
+    "gateway": { "type": "http", "url": "http://127.0.0.1:8931/mcp/" }
+  }
+}
+```
+
+Once the gateway is wired, remove the individual server entries from each
+agent's config — otherwise every agent keeps its own copy of what the gateway
+already provides. Reconnect instructions after a gateway restart:
+
+| Client | Without losing the current session |
+| --- | --- |
+| OpenCode | `POST /api/location/reload` on its local API, or `/reload` in the TUI |
+| Codex | `codex resume --last` in a new process |
+| Vibe | `vibe --continue` |
+| Hermes | self-probes failed servers every 300s; otherwise `hermes mcp test gateway` |
+| Freebuff | restart the app (config is read at startup) |
+
+## `backends.json`
+
+```json
+{
+  "port": 8931,
+  "backends": [
+    {
+      "prefix": "fs",
+      "command": "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+      "args": ["${HOME}/Desktop"]
+    },
+    {
+      "prefix": "duckdb",
+      "command": "uvx",
+      "args": ["--with", "mcp<2", "mcp-server-duckdb", "--db-path", "${HOME}/Desktop/mcp-gateway/duckdb.duckdb", "--readonly"]
+    },
+    {
+      "prefix": "github_pat",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "envFrom": ["GITHUB_PERSONAL_ACCESS_TOKEN"]
+    },
+    {
+      "prefix": "grep",
+      "url": "https://mcp.grep.app"
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `prefix` | Tool namespace. Required, must be unique. |
+| `command` / `args` | Stdio server to spawn. `${VAR}` expands from the environment (including `HOME`). |
+| `url` | Remote Streamable HTTP server. Spawned through `bin/http_bridge.py`, which turns it into a stdio server. |
+| `headers` | Optional HTTP headers for `url` backends. Values may use `${VAR}`; a header whose variable is unset is dropped. |
+| `env` | Extra environment for the child process. |
+| `envFrom` | Names copied from the gateway's environment (populated by `.env`). |
+
+`${VAR}` expansion means the checked-in config carries no machine-specific
+absolute paths: it points at `${HOME}/Desktop/...`, `${HOME}/.cargo/bin/...`, and
+so on.
+
+Backends marked `"$comment"` in `backends.json` are **local-only** or known to
+be broken here — see the inventory below.
+
+## Backends
+
+330 tools across 30 contributing backends. `github`, `gumroad` and
+`mcp_advisor` are configured but expose 0 tools.
+
+| Backend | Tools | Source |
+| --- | ---: | --- |
+| `pharos` | 37 | `npx pharos-mcp` — LSP-style symbol/reference/memory tooling |
+| `cratesio` | 29 | remote `cratesio-mcp.fly.dev` |
+| `lsp_server` | 29 | `npx lsp-mcp-server` — diagnostics, symbols, rename, workspace |
+| `git_full` | 28 | `npx @cyanheads/git-mcp-server` |
+| `github_pat` | 26 | `npx @modelcontextprotocol/server-github` + PAT |
+| `code_index` | 25 | `code-index-mcp serve` — repo index, callers/callees, git history |
+| `playwright` | 25 | `@playwright/mcp --headless` |
+| `fs` | 14 | official filesystem server, root `${HOME}/Desktop` |
+| `mcp_terminal` | 13 | `@mako10k/mcp-shell-server` — persistent shell + terminals |
+| `screenplaywriter` | 12 | local `~/screenplaywriter-mcp` (not in this repo) |
+| `rust_analyzer` | 11 | Rust Analyzer, one workspace at a time via `set_workspace` |
+| `memory` | 9 | official knowledge-graph server, `memory.json` |
+| `ast_grep_official` | 7 | `ast-grep-mcp` — structural search/rewrite |
+| `semgrep_local` | 7 | `mcp-server-semgrep` — SAST with rule sets |
+| `analysis` | 6 | local `~/hacker-stack` (not in this repo) |
+| `sqlite` | 6 | `uvx --with mcp<2 mcp-server-sqlite` |
+| `time` | 6 | `time-mcp` |
+| `weavatrix_git` | 6 | `weavatrix-git` — repo snapshots and worktree safety |
+| `rebut` | 5 | `rebut mcp` — adversarial review |
+| `secstack` | 5 | local `~/hacker-stack` — nuclei, httpx, ffuf, raw fetch |
+| `docs_rs` | 4 | `@nuskey8/docs-rs-mcp` |
+| `node_repl` | 4 | ChatGPT desktop app's node REPL |
+| `pdf` | 3 | this repo: `servers/pdf_text_mcp.py` over `pdftotext` |
+| `research` | 3 | local `~/mcp-servers/research_mcp.py` (not in this repo) |
+| `websearch` | 3 | `uvx duckduckgo-mcp-server` |
+| `context7` | 2 | `@upstash/context7-mcp` — library docs |
+| `fetch` | 2 | `fetch-mcp` — URL fetch and YouTube transcripts |
+| `duckdb` | 1 | `uvx --with mcp<2 mcp-server-duckdb`, read-only |
+| `grep` | 1 | remote `mcp.grep.app` — GitHub code search |
+| `think` | 1 | official sequential-thinking server |
+| `github` | 0 | remote `api.githubcopilot.com` — returns 401 here; use `github_pat` |
+| `gumroad` | 0 | local `~/mcp-servers/gumroad_write_mcp.py` (not in this repo) |
+| `mcp_advisor` | 0 | `mcp-advisor`; starts but lists nothing |
+
+### Local-only backends
+
+`research`, `analysis`, `secstack`, `screenplaywriter`, `gumroad` and
+`node_repl` point at code that is not published here (private projects, the
+ChatGPT desktop app). They stay in the config so the inventory is complete;
+on a fresh clone they simply fail to start and contribute no tools. Remove them
+or replace the paths if you don't have that code.
+
+## Gotchas
+
+1. **The MCP SDK's stdio spawner strips the environment.** Only `HOME`, `PATH`,
+   `SHELL`, `TERM`, `USER` and similar survive. Proxy variables and
+   `NODE_EXTRA_CA_CERTS` must be passed explicitly — `gateway.py` does this with
+   `PROXY_ENV_KEYS` / `CHILD_ENV`.
+2. **Pin `mcp<2`.** MCP SDK 2.x removed `Server.list_resources`, which several
+   downstream servers still call; under 2.x, DuckDB and SQLite crash on startup.
+   Both are launched with `uvx --with mcp<2`.
+3. **Remote servers may need OAuth.** `bin/http_bridge.py` forwards static
+   headers but does not implement an OAuth flow, so a remote that demands OAuth
+   fails at initialize and shows up as 0 tools.
+4. **`--refresh` is not needed to serve.** The running gateway serves the cached
+   catalog and updates the cache whenever a backend starts, so a warm backend's
+   tools appear even if the file was stale. Run `--refresh` after editing
+   `backends.json` so clients see new tools before the first call.
+5. **Startup cost is paid on first call.** A cold backend can take up to
+   `MCP_GATEWAY_START_TIMEOUT` (default 60s) to answer its first tool call.
+6. **Playwright runs headless** (`--headless`) because the gateway has no display
+   context; drop the flag if you want visible windows.
+7. **`mcp_terminal` runs real shell commands.** `MCP_SHELL_SECURITY_MODE` is
+   `permissive` on this machine (the `restrictive` mode needs Linux + bubblewrap).
+   The workdir allowlist in `backends.json` is machine-specific — review it
+   before enabling the backend for an agent.
+
+## Security
+
+- The server binds `127.0.0.1` only. Do not expose it to a network without
+  putting authentication in front of it: every tool behind it is callable.
+- `.env` is git-ignored. `backends.json` contains names only (`envFrom`), never
+  token values.
+- `github_pat` needs a classic PAT with `repo` scope; the gateway passes it only
+  to that backend.
+- Be aware of what you wire up: `fs` reads and writes under its root,
+  `mcp_terminal` executes commands, `git_full` can push, `secstack` can scan
+  hosts. Scope them to what the agents actually need.
 
 ## Files
 
-- `gateway.py` — the proxy. Reads `backends.json`, spawns each backend over
-  stdio, re-exports tools as `<prefix>__<tool>`.
-- `mcp_call.py` — generic client: `mcp_call.py list`, `mcp_call.py call <tool> '<json>'`.
-- `backends.json` — `{"port": 8931, "backends": [{"prefix": ..., "command": ..., "args": [...]}]}`.
-  Add a server here and restart the gateway. Optional per-backend `"env"` merges
-  over the gateway's child env.
-- `start-gateway.sh` — starts the gateway. Run after every VM reboot (reboots
-  kill it; nothing survives).
-- `.venv/` — Python env with `mcp<2`.
+| File | Purpose |
+| --- | --- |
+| `gateway.py` | The proxy: lazy backend manager, tool namespacing, Streamable HTTP server, `--refresh`. |
+| `mcp_call.py` | CLI client: `mcp_call.py list`, `mcp_call.py call <tool> '<json>'`. |
+| `backends.json` | Backend definitions. |
+| `tools-cache.json` | Cached tool names/descriptions/schemas — what `tools/list` is served from. |
+| `TOOLS.md` | Readable catalog generated from the cache. |
+| `bin/http_bridge.py` | Wraps a remote Streamable HTTP server as a stdio backend. |
+| `servers/pdf_text_mcp.py` | PDF text extraction (`pdftotext`) exposed as `pdf__extract_text`, `pdf__search`, `pdf__pdf_info`. |
+| `start-gateway.sh` | Sources `.env` and runs the gateway in the foreground. |
+| `start-detached.py` | Double-fork launcher so the gateway survives the spawning terminal. |
+| `requirements.txt` | Python deps, with `mcp<2` pinned. |
 
-## Skills
+## License
 
-68 skills, one per wired backend:
-
-- `~/workspace/skills//SKILL.md`mcp-8bitpeoples
-- `~/workspace/skills//SKILL.md`mcp-aitomogotchi
-- `~/workspace/skills//SKILL.md`mcp-animefiller
-- `~/workspace/skills//SKILL.md`mcp-archive-org
-- `~/workspace/skills//SKILL.md`mcp-artifactgauge
-- `~/workspace/skills//SKILL.md`mcp-audius
-- `~/workspace/skills//SKILL.md`mcp-brainrot
-- `~/workspace/skills//SKILL.md`mcp-buildcache
-- `~/workspace/skills//SKILL.md`mcp-cisa-kev
-- `~/workspace/skills//SKILL.md`mcp-codepet
-- `~/workspace/skills//SKILL.md`mcp-commoncrawl
-- `~/workspace/skills//SKILL.md`mcp-configweather
-- `~/workspace/skills//SKILL.md`mcp-contractdiff
-- `~/workspace/skills//SKILL.md`mcp-dependencylicensechange
-- `~/workspace/skills//SKILL.md`mcp-deprecation-radar
-- `~/workspace/skills//SKILL.md`mcp-dnd5e
-- `~/workspace/skills//SKILL.md`mcp-dwarffortress
-- `~/workspace/skills//SKILL.md`mcp-envcontract
-- `~/workspace/skills//SKILL.md`mcp-evidencediff
-- `~/workspace/skills//SKILL.md`mcp-federal-register
-- `~/workspace/skills//SKILL.md`mcp-flakyhistory
-- `~/workspace/skills//SKILL.md`mcp-fourchan
-- `~/workspace/skills//SKILL.md`mcp-gamebanana
-- `~/workspace/skills//SKILL.md`mcp-gbif
-- `~/workspace/skills//SKILL.md`mcp-gitreflogarchaeologist
-- `~/workspace/skills//SKILL.md`mcp-gopher
-- `~/workspace/skills//SKILL.md`mcp-gw2
-- `~/workspace/skills//SKILL.md`mcp-hiddenpalace
-- `~/workspace/skills//SKILL.md`mcp-ietf
-- `~/workspace/skills//SKILL.md`mcp-incident-timeline
-- `~/workspace/skills//SKILL.md`mcp-jisho
-- `~/workspace/skills//SKILL.md`mcp-licenseboundary
-- `~/workspace/skills//SKILL.md`mcp-lichess
-- `~/workspace/skills//SKILL.md`mcp-lockstep
-- `~/workspace/skills//SKILL.md`mcp-mangadex
-- `~/workspace/skills//SKILL.md`mcp-migrationmap
-- `~/workspace/skills//SKILL.md`mcp-modrinth
-- `~/workspace/skills//SKILL.md`mcp-musicbrainz
-- `~/workspace/skills//SKILL.md`mcp-nyc311
-- `~/workspace/skills//SKILL.md`mcp-open-library
-- `~/workspace/skills//SKILL.md`mcp-openalex
-- `~/workspace/skills//SKILL.md`mcp-openapi-scout
-- `~/workspace/skills//SKILL.md`mcp-openfoodfacts
-- `~/workspace/skills//SKILL.md`mcp-osrs
-- `~/workspace/skills//SKILL.md`mcp-osv
-- `~/workspace/skills//SKILL.md`mcp-pokemontcg
-- `~/workspace/skills//SKILL.md`mcp-policetransparency
-- `~/workspace/skills//SKILL.md`mcp-radiobrowser
-- `~/workspace/skills//SKILL.md`mcp-release-notes-forge
-- `~/workspace/skills//SKILL.md`mcp-repo-forensics
-- `~/workspace/skills//SKILL.md`mcp-rom
-- `~/workspace/skills//SKILL.md`mcp-runtimesupport
-- `~/workspace/skills//SKILL.md`mcp-schemacompatibility
-- `~/workspace/skills//SKILL.md`mcp-schemasieve
-- `~/workspace/skills//SKILL.md`mcp-screenplaywriter
-- `~/workspace/skills//SKILL.md`mcp-scryfall
-- `~/workspace/skills//SKILL.md`mcp-secret-hygiene
-- `~/workspace/skills//SKILL.md`mcp-segaretro
-- `~/workspace/skills//SKILL.md`mcp-shebangsherpa
-- `~/workspace/skills//SKILL.md`mcp-smogon
-- `~/workspace/skills//SKILL.md`mcp-spaceweather
-- `~/workspace/skills//SKILL.md`mcp-spdx
-- `~/workspace/skills//SKILL.md`mcp-speedrun
-- `~/workspace/skills//SKILL.md`mcp-steam
-- `~/workspace/skills//SKILL.md`mcp-telnetbbs
-- `~/workspace/skills//SKILL.md`mcp-testshape
-- `~/workspace/skills//SKILL.md`mcp-tetriswiki
-- `~/workspace/skills//SKILL.md`mcp-textfiles
-
-## Sandbox gotchas (learned the hard way)
-
-1. **The MCP SDK's stdio spawner strips the environment.** `get_default_environment()`
-   only inherits `HOME, LOGNAME, PATH, SHELL, TERM, USER` on Linux. Proxy vars,
-   `NODE_USE_ENV_PROXY`, and `NODE_EXTRA_CA_CERTS` must be passed explicitly via
-   `StdioServerParameters(env=...)` — `gateway.py` does this via `CHILD_ENV`.
-2. **Background spawns get a DIFFERENT egress proxy credential than the
-   foreground shell** (same length, different value). Never hardcode the
-   foreground's proxy URL — `start-gateway.sh` intentionally exports nothing
-   and lets the background native env flow through.
-3. **Egress does TLS interception.** Node's bundled CA store rejects it
-   (`self-signed certificate in certificate chain`); the sandbox provides
-   `NODE_EXTRA_CA_CERTS=/run/hatch/egress-tls/ca-bundle.pem` for exactly this.
-   It must be in the child's env (see #1).
-4. **httpx trips over the sandbox proxy vars** (bracketed IPv6 in `no_proxy`
-   breaks its URL parsing). `mcp_call.py` uses `trust_env=False` since the
-   gateway is localhost-only.
+No license file yet — all rights reserved by the repository owner. Add one
+before accepting outside contributions.

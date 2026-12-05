@@ -1,0 +1,27 @@
+# Credentials for backends ("envFrom" reads these names)
+.env
+
+# Local runtime state
+.venv/
+servers/node_modules/
+logs/
+__pycache__/
+*.pyc
+.code-index/
+
+# Local data and scratch databases
+memory.json
+duckdb.duckdb
+sqlite.db
+mcp-sqlite.db
+gateway.log
+
+# Backups and machine-specific config
+*.bak
+*.bak-*
+terminal-security.json
+terminal-tool.json
+backends.disabled.json
+
+# Atomic-write temp file from gateway.py
+tools-cache.json.tmp

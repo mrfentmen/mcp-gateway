@@ -13,7 +13,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "backends.json").read_text())
-URL = os.environ.get("MCP_GATEWAY_URL", f"http://127.0.0.1:{CFG.get('port', 8931)}/mcp")
+URL = os.environ.get("MCP_GATEWAY_URL", f"http://127.0.0.1:{CFG.get('port', 8931)}/mcp/")
+# Trailing slash matters: starlette mounts the app at /mcp and answers a
+# POST to /mcp with a 307 that the MCP client will not follow.
 
 
 @asynccontextmanager

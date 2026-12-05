@@ -1,0 +1,333 @@
+{
+  "port": 8931,
+  "backends": [
+    {
+      "prefix": "fs",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+        "${HOME}/Desktop"
+      ],
+      "env": {},
+      "$comment": "Root is ${HOME}/Desktop by default; edit for your own tree."
+    },
+    {
+      "prefix": "memory",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-memory/dist/index.js"
+      ],
+      "env": {
+        "MEMORY_FILE_PATH": "${HOME}/Desktop/mcp-gateway/memory.json"
+      }
+    },
+    {
+      "prefix": "think",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "context7",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@upstash/context7-mcp/dist/index.js"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "screenplaywriter",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/screenplaywriter-mcp/dist/index.js"
+      ],
+      "env": {},
+      "$comment": "Local server at ~/screenplaywriter-mcp, not part of this repo."
+    },
+    {
+      "prefix": "fetch",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/fetch-mcp/cli.js"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "github",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "args": [],
+      "env": {},
+      "$comment": "Remote GitHub MCP returns 401 here; github_pat below is the working one."
+    },
+    {
+      "prefix": "grep",
+      "url": "https://mcp.grep.app",
+      "args": [],
+      "env": {}
+    },
+    {
+      "prefix": "gumroad",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${HOME}/mcp-servers/gumroad_write_mcp.py"
+      ],
+      "env": {
+        "PYTHONPATH": "${HOME}/mcp-servers"
+      },
+      "envFrom": [
+        "GUMROAD_ACCESS_TOKEN"
+      ],
+      "$comment": "Local server at ~/mcp-servers/gumroad_write_mcp.py, not part of this repo."
+    },
+    {
+      "prefix": "mcp_advisor",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/mcp-advisor/dist/index.js"
+      ],
+      "env": {},
+      "$comment": "Starts but exposes 0 tools; kept for reference."
+    },
+    {
+      "prefix": "mcp_terminal",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@mako10k/mcp-shell-server/dist/index.js"
+      ],
+      "$comment": "Workdir allowlist is machine-specific; edit before use.",
+      "env": {
+        "MCP_SHELL_SECURITY_MODE": "permissive",
+        "MCP_SHELL_ENHANCED_MODE": "false",
+        "MCP_SHELL_LLM_EVALUATION": "false",
+        "MCP_SHELL_ELICITATION": "false",
+        "MCP_SHELL_DEFAULT_WORKDIR": "${HOME}/Desktop/neuron-surgery",
+        "MCP_SHELL_ALLOWED_WORKDIRS": "${HOME}/Desktop/neuron-surgery,${HOME}/Desktop/mcp-gateway"
+      }
+    },
+    {
+      "prefix": "playwright",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/@playwright/mcp/cli.js",
+        "--headless"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "research",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${HOME}/mcp-servers/research_mcp.py"
+      ],
+      "env": {
+        "PYTHONPATH": "${HOME}/mcp-servers"
+      },
+      "$comment": "Local server at ~/mcp-servers/research_mcp.py, not part of this repo."
+    },
+    {
+      "prefix": "analysis",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${HOME}/Desktop/hacker-stack/mcp-servers/analysis_mcp.py"
+      ],
+      "env": {
+        "PYTHONPATH": "${HOME}/Desktop/hacker-stack/mcp-servers",
+        "HACKER_ROOT": "${HOME}/Desktop/hacker-stack/mcp-kit"
+      },
+      "$comment": "Local server at ~/hacker-stack, not part of this repo."
+    },
+    {
+      "prefix": "secstack",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${HOME}/Desktop/hacker-stack/mcp-servers/secstack_mcp.py"
+      ],
+      "env": {
+        "PYTHONPATH": "${HOME}/Desktop/hacker-stack/mcp-servers",
+        "HACKER_ROOT": "${HOME}/Desktop/hacker-stack/mcp-kit"
+      },
+      "$comment": "Local server at ~/hacker-stack, not part of this repo."
+    },
+    {
+      "prefix": "time",
+      "command": "node",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/node_modules/time-mcp/dist/index.js"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "docs_rs",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@nuskey8/docs-rs-mcp@latest"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "cratesio",
+      "url": "https://cratesio-mcp.fly.dev/",
+      "args": [],
+      "env": {}
+    },
+    {
+      "prefix": "github_pat",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "envFrom": [
+        "GITHUB_PERSONAL_ACCESS_TOKEN"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "weavatrix_git",
+      "command": "npx",
+      "args": [
+        "-y",
+        "weavatrix-git",
+        "-C",
+        "${HOME}/Desktop/neuron-surgery"
+      ],
+      "env": {},
+      "$comment": "Defaults to ${HOME}/Desktop/neuron-surgery; edit per project."
+    },
+    {
+      "prefix": "pharos",
+      "command": "npx",
+      "args": [
+        "-y",
+        "pharos-mcp"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "lsp_server",
+      "command": "npx",
+      "args": [
+        "-y",
+        "lsp-mcp-server"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "ast_grep_official",
+      "command": "npx",
+      "args": [
+        "-y",
+        "ast-grep-mcp"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "git_full",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@cyanheads/git-mcp-server"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "semgrep_local",
+      "command": "node",
+      "args": [
+        "/opt/homebrew/lib/node_modules/mcp-server-semgrep/build/index.js"
+      ],
+      "env": {
+        "MCP_SERVER_SEMGREP_ALLOWED_ROOTS": "${HOME}/Desktop/neuron-surgery:${HOME}/Desktop/nemesis-sim"
+      },
+      "$comment": "Allowed roots are machine-specific; edit before use."
+    },
+    {
+      "prefix": "code_index",
+      "command": "/opt/homebrew/bin/code-index-mcp",
+      "args": [
+        "serve"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "rebut",
+      "command": "${HOME}/.local/node/bin/rebut",
+      "args": [
+        "mcp"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "node_repl",
+      "command": "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl",
+      "env": {
+        "NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS": "1000",
+        "NODE_REPL_NODE_MODULE_DIRS": "/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules",
+        "NODE_REPL_NODE_PATH": "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node",
+        "NODE_REPL_TRUSTED_CODE_PATHS": "${HOME}/.codex:/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules",
+        "CODEX_HOME": "${HOME}/.codex",
+        "BROWSER_USE_AVAILABLE_BACKENDS": "chrome,iab,mcpapps",
+        "BROWSER_USE_TINYSKY_ENABLED": "1",
+        "BROWSER_USE_CODEX_APP_BUILD_FLAVOR": "prod",
+        "BROWSER_USE_CODEX_APP_VERSION": "26.1007.41230",
+        "NODE_REPL_TRUSTED_SERVICES": "{\"browser\":\"${HOME}/.codex/plugins/cache/openai-bundled/browser/26.1007.41230/scripts/browser-service.mjs\",\"sky\":\"@oai/sky/service\"}",
+        "SKY_CUA_SERVICE_PATH": "/Applications/Codex Computer Use.app",
+        "CODEX_CLI_PATH": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+      },
+      "args": [],
+      "$comment": "Bundled with the ChatGPT desktop app; needs that app installed."
+    },
+    {
+      "prefix": "websearch",
+      "command": "uvx",
+      "args": [
+        "duckduckgo-mcp-server"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "rust_analyzer",
+      "command": "${HOME}/.cargo/bin/rust-analyzer-mcp",
+      "env": {
+        "PATH": "${HOME}/.rustup/toolchains/stable-aarch64-apple-darwin/bin:${HOME}/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "args": []
+    },
+    {
+      "prefix": "pdf",
+      "command": "${HOME}/Desktop/mcp-gateway/.venv/bin/python",
+      "args": [
+        "${HOME}/Desktop/mcp-gateway/servers/pdf_text_mcp.py"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "duckdb",
+      "command": "uvx",
+      "args": [
+        "--with",
+        "mcp<2",
+        "mcp-server-duckdb",
+        "--db-path",
+        "${HOME}/Desktop/mcp-gateway/duckdb.duckdb",
+        "--readonly"
+      ],
+      "env": {}
+    },
+    {
+      "prefix": "sqlite",
+      "command": "uvx",
+      "args": [
+        "--with",
+        "mcp<2",
+        "mcp-server-sqlite",
+        "--db-path",
+        "${HOME}/Desktop/mcp-gateway/sqlite.db"
+      ],
+      "env": {}
+    }
+  ]
+}
