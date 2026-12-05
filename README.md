@@ -280,5 +280,4 @@ or replace the paths if you don't have that code.
 
 ## License
 
-No license file yet — all rights reserved by the repository owner. Add one
-before accepting outside contributions.
+MIT — see [LICENSE](LICENSE).
